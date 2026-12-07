@@ -223,6 +223,7 @@ const MAS_GEO_MAP = {
   ee: 'EE_et',
   eg_ar: 'EG_ar',
   eg_en: 'EG_en',
+  el: 'GR_el',
   es: 'ES_es',
   fr: 'FR_fr',
   gr_el: 'GR_el',
@@ -264,10 +265,12 @@ const MAS_GEO_MAP = {
   id_id: 'ID_id',
   nz: 'NZ_en',
   sa_ar: 'SA_ar',
+  ara: 'SA_ar',
   sa_en: 'SA_en',
   sg: 'SG_en',
   cn: 'CN_zh',
   tw: 'TW_zh',
+  'zh-hant': 'TW_zh',
   hk_zh: 'HK_zh',
   jp: 'JP_ja',
   kr: 'KR_ko',
@@ -480,7 +483,30 @@ function loadStyles() {
 async function loadPage() {
   loadStyles();
 
+  const { origin, hostname } = window.location;
+  let placeholderOrigin = ['https://www.adobe.com', 'https://www.stage.adobe.com'].includes(origin)
+    ? origin
+    : 'https://main--da-cc--adobecom.aem.live';
+  if (hostname.endsWith('.aem.page')) placeholderOrigin = 'https://www.stage.adobe.com';
   const path = window.location.pathname;
+  const locale = path.split('/')[1];
+  const placeholderPrefix = Object.prototype.hasOwnProperty.call(locales, locale) && locale ? `/${locale}` : '';
+  try {
+    const response = await fetch(
+      `${placeholderOrigin}${placeholderPrefix}/cc-shared/placeholders.json`,
+    );
+    if (!response.ok) {
+      throw new Error(`Failed to load CC placeholders: ${response.status}`);
+    }
+    const { data } = await response.json();
+    CONFIG.placeholders = Object.fromEntries(
+      data.map(({ key, value }) => [key, value]),
+    );
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error('Failed to load CC placeholders', e);
+  }
+
   if (!path.includes('/plans') && !path.includes('/catalog')
     && !document.querySelector('meta[name="adobe-home-redirect"]')) {
     const ahomeMeta = document.createElement('meta');
