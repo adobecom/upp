@@ -507,7 +507,7 @@ async function loadPage() {
     console.error('Failed to load CC placeholders', e);
   }
 
-  if (!path.includes('/plans') && !path.includes('/catalog')
+  if (!path.includes('/plans') && !path.includes('/catalog') && !path.includes('/pricing')
     && !document.querySelector('meta[name="adobe-home-redirect"]')) {
     const ahomeMeta = document.createElement('meta');
     ahomeMeta.name = 'adobe-home-redirect';
@@ -527,6 +527,7 @@ async function loadPage() {
   imsCheck().then((isSignedInUser) => {
     if (window.location.pathname.includes('/plans')) return;
     if (window.location.pathname.includes('/catalog')) return;
+    if (window.location.pathname.includes('/pricing')) return;
     const signedInCookie = isStage ? getCookie(ACOM_SIGNED_IN_STATUS_STAGE) : getCookie(ACOM_SIGNED_IN_STATUS);
     const ahomeUrl = window.adobeid?.redirect_uri;
     const goToAhome = () => {
