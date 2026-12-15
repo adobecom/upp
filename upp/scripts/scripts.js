@@ -126,7 +126,7 @@ const locales = {
   vn_en: { ietf: 'en-GB', tk: 'pps7abe.css', base: '' },
   cis_en: { ietf: 'en', tk: 'rks2kng.css', base: '' },
   cis_ru: { ietf: 'ru', tk: 'qxw8hzm.css' },
-  ara: { ietf: 'ar', tk: 'dis2dpj.css' },
+  ara: { ietf: 'ar', tk: 'dis2dpj.css', dir: 'rtl' },
   'zh-hant': { ietf: 'zh-Hant', tk: 'jay0ecd' },
 };
 
