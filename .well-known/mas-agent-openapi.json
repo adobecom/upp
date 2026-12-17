@@ -1,0 +1,198 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Adobe M@S Agent API",
+    "version": "1.0.0",
+    "description": "Read-only access to one published Adobe product offer with server-hydrated pricing and authored content. Not a complete plan catalog. Checkout URLs are not returned and purchasing is not supported. Prices and optional fields vary by offer, market, locale, and publication state. Missing prices or legal terms must not be inferred."
+  },
+  "servers": [
+    { "url": "https://www.adobe.com" }
+  ],
+  "externalDocs": {
+    "description": "API documentation and product-to-fragment mappings",
+    "url": "https://mas.adobe.com/web-components/docs/agent.html"
+  },
+  "paths": {
+    "/mas/io/agent": {
+      "get": {
+        "operationId": "getAdobeProductOffer",
+        "summary": "Look up an Adobe offer by product and audience",
+        "description": "Product names are trimmed and matched case-insensitively within the selected audience. Unknown products and products without a mapping in that audience return its Creative Cloud Pro default, not an error. Education maps only Adobe Express Premium and Adobe Firefly Pro Plus separately; other education lookups return its Creative Cloud Pro default. Check the returned productName, fragment, customer_segment, and market_segment before attributing pricing to the requested product. Use the documented mappings or a known fragment UUID when exact selection matters. Obtain locale and country from confirmed site or user context; ask for the pricing market when unknown. Do not infer billing commitments from recurrenceText alone.",
+        "parameters": [
+          {
+            "name": "productName",
+            "in": "query",
+            "required": true,
+            "description": "Product lookup name, for example Photoshop or Adobe Premiere. See the documented audience-specific mappings. The response productName is the authored title, not an echo of this input.",
+            "schema": { "type": "string", "minLength": 1 },
+            "example": "Photoshop"
+          },
+          { "$ref": "#/components/parameters/Locale" },
+          { "$ref": "#/components/parameters/Country" },
+          { "$ref": "#/components/parameters/ApiKey" },
+          {
+            "name": "pzn",
+            "in": "query",
+            "required": false,
+            "description": "Audience selector: team for business or edu for students and teachers. Omit for individuals; do not send individual as a value.",
+            "schema": { "type": "string", "enum": ["team", "edu"] }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Offer" },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/Timeout" },
+          "default": { "$ref": "#/components/responses/UpstreamError" }
+        }
+      }
+    },
+    "/mas/io/agent/{fragmentId}": {
+      "get": {
+        "operationId": "getAdobeFragmentOffer",
+        "summary": "Retrieve an offer by published fragment UUID",
+        "description": "Selects one published fragment directly, bypassing product and audience mappings. Use a known UUID, not a model-invented identifier. The UUID is case-insensitive. Audience classification comes from the returned fragment's tags. productName is unnecessary and pzn is ignored; the response pzn is null. Obtain locale and country from confirmed site or user context. Do not infer missing prices or billing commitments.",
+        "parameters": [
+          {
+            "name": "fragmentId",
+            "in": "path",
+            "required": true,
+            "description": "UUID of a published M@S fragment retrievable by the fragment pipeline.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "example": "9941bca0-5304-47f7-aeb3-4f638aeb8791"
+          },
+          { "$ref": "#/components/parameters/Locale" },
+          { "$ref": "#/components/parameters/Country" },
+          { "$ref": "#/components/parameters/ApiKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Offer" },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/Timeout" },
+          "default": { "$ref": "#/components/responses/UpstreamError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Locale": {
+        "name": "locale",
+        "in": "query",
+        "required": true,
+        "description": "Adobe locale used for fragment retrieval and pricing hydration, for example en_US. Use confirmed context rather than assuming US pricing.",
+        "schema": { "type": "string", "minLength": 1 },
+        "example": "en_US"
+      },
+      "Country": {
+        "name": "country",
+        "in": "query",
+        "required": false,
+        "description": "Case-insensitive pricing country code, for example US or EG. Defaults to the locale's country and follows the fragment pipeline's market and territory rules.",
+        "schema": { "type": "string" },
+        "example": "US"
+      },
+      "ApiKey": {
+        "name": "api_key",
+        "in": "query",
+        "required": true,
+        "description": "Public ACOM MAS client identifier, forwarded to the fragment pipeline. Use wcms-commerce-ims-ro-user-milo for this integration; it is not a private credential.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "default": "wcms-commerce-ims-ro-user-milo"
+        },
+        "example": "wcms-commerce-ims-ro-user-milo"
+      }
+    },
+    "responses": {
+      "Offer": {
+        "description": "One published offer. Optional fields are omitted when not applicable. A successful response may contain priceErrors and incomplete pricing; do not infer missing prices. Locale and country are not echoed.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Offer" }
+          }
+        }
+      },
+      "InvalidRequest": {
+        "description": "Missing required parameter, invalid fragment path, or unsupported pzn value.",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "BadGateway": {
+        "description": "Fragment invocation, decoding, parsing, or hydration failed.",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "Timeout": {
+        "description": "Fragment invocation exceeded 20 seconds or price hydration exceeded 15 seconds.",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "UpstreamError": {
+        "description": "A non-200 fragment response is propagated with its status and an error message.",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      }
+    },
+    "schemas": {
+      "Offer": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Authored offer content and formatted price strings, not numeric amounts. Other authored M@S fields may appear. annualPrice follows fragment and price display settings; page-level feature flags are not available.",
+        "properties": {
+          "fragment": { "type": "string", "format": "uuid", "description": "Exact selected fragment UUID." },
+          "productName": { "type": "string", "nullable": true, "description": "Authored card title, not the requested lookup name." },
+          "pzn": { "type": "string", "nullable": true, "enum": ["team", "edu", null], "description": "Requested audience selector; null when omitted or selecting by UUID." },
+          "customer_segment": { "type": "string", "description": "Customer segment from fragment tags, for example individual or team." },
+          "market_segment": { "type": "string", "description": "Market segment from fragment tags, for example com or edu." },
+          "badge": { "type": "string", "nullable": true },
+          "ctas": {
+            "type": "array",
+            "description": "Non-empty authored CTA labels in authored order, or an empty array. No checkout URLs.",
+            "items": {
+              "type": "object",
+              "required": ["label"],
+              "properties": { "label": { "type": "string" } }
+            }
+          },
+          "terms_url": { "type": "string", "format": "uri", "nullable": true, "description": "Promo terms URL or authored see-terms HTTPS link, otherwise null." },
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "description": { "type": "string", "description": "Authored description with hydrated inline prices." },
+          "shortDescription": { "type": "string" },
+          "callout": { "type": "string" },
+          "promoText": { "type": "string" },
+          "promoPrice": { "type": "string" },
+          "regularPrice": { "type": "string", "description": "Formatted regular or strikethrough price, not necessarily the current promotional price." },
+          "annualPrice": { "type": "string" },
+          "planTypeText": { "type": "string", "description": "Plan type or commitment text, for example Annual, billed monthly." },
+          "taxText": { "type": "string" },
+          "recurrenceText": { "type": "string", "description": "Billing frequency label, for example /mo. Alone it does not establish commitment or cancellation terms." },
+          "unitText": { "type": "string" },
+          "renewalText": { "type": "string" },
+          "promoDurationText": { "type": "string" },
+          "priceErrors": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "OSIs whose prices could not be resolved and are absent. Omitted when all prices resolve; do not infer the missing prices."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["message"],
+        "properties": { "message": { "type": "string" } }
+      }
+    }
+  }
+}

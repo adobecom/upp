@@ -19,6 +19,11 @@
       "type": "mcp",
       "url": "https://personal-agent-gateway.adobe.io/h/www.adobe.com/poppy/mcp",
       "description": "www.adobe.com's website for personal agents, as an MCP server: ask search_site what the user wants to do or know on www.adobe.com and it answers with where to go on the site. It can also fill in a form on www.adobe.com with the user (fill_form), and submits only once the user confirms. It can't sign in, buy or book."
+    },
+    {
+      "type": "openapi",
+      "url": "https://www.adobe.com/.well-known/mas-agent-openapi.json",
+      "description": "Read-only Adobe product offer lookup with current localized pricing, promotional details, billing text, and terms links. Supports individual, business, and education audiences or selection by published fragment UUID. Use the public ACOM client identifier specified in the OpenAPI schema as api_key. Returns one offer, not a complete plan catalog; unmapped product lookups can return Creative Cloud Pro instead. No checkout or purchasing."
     }
   ],
   "tasks": {
