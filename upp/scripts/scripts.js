@@ -63,7 +63,7 @@ const locales = {
   nl: { ietf: 'nl-NL', tk: 'cya6bri.css' },
   no: { ietf: 'no-NO', tk: 'aaz7dvd.css' },
   pl: { ietf: 'pl-PL', tk: 'aaz7dvd.css' },
-  pt: { ietf: 'pt-PT', tk: 'inq1xob.css' },
+  pt: { ietf: 'pt-PT', tk: 'inq1xob.css', base: 'br' },
   ro: { ietf: 'ro-RO', tk: 'aaz7dvd.css' },
   sa_en: { ietf: 'en', tk: 'pps7abe.css', base: '' },
   ch_de: { ietf: 'de-CH', tk: 'vin7zsi.css', base: 'de' },
@@ -125,7 +125,7 @@ const locales = {
   vn_vi: { ietf: 'vi', tk: 'jii8bki.css' },
   vn_en: { ietf: 'en-GB', tk: 'pps7abe.css', base: '' },
   cis_en: { ietf: 'en', tk: 'rks2kng.css', base: '' },
-  cis_ru: { ietf: 'ru', tk: 'qxw8hzm.css' },
+  cis_ru: { ietf: 'ru', tk: 'qxw8hzm.css', base: 'ru' },
   ara: { ietf: 'ar', tk: 'dis2dpj.css', dir: 'rtl' },
   'zh-hant': { ietf: 'zh-Hant', tk: 'jay0ecd' },
 };
